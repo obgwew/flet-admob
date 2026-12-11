@@ -6,7 +6,7 @@
 [![downloads](https://static.pepy.tech/badge/flet-admob/month)](https://pepy.tech/project/flet-admob)
 [![python](https://img.shields.io/badge/python-%3E%3D3.10-%2334D058)](https://pypi.org/project/flet-admob)
 [![docstring coverage](https://flet.dev/docs/assets/badges/docs-coverage/flet-admob.svg)](https://flet.dev/docs/assets/badges/docs-coverage/flet-admob.svg)
-[![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/flet-dev/flet/blob/main/sdk/python/packages/flet-admob/LICENSE)
+[![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/flet-dev/flet/blob/main/sdk/python/packages/flet-admob/LICENSE) 
 
 Display Google Ads in [Flet](https://flet.dev) apps.
 
