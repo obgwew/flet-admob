@@ -1,6 +1,6 @@
 name: flet_admob
 description: Display Google Ads in Flet apps.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:
