@@ -1,6 +1,6 @@
 [project]
 name = "flet-admob"
-version = "0.1.0"
+version = "0.1.1"
 description = "Display Google Ads in Flet apps."
 readme = "README.md"
 authors = [{ name = "Flet contributors", email = "hello@flet.dev" }]

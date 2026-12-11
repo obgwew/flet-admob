@@ -400,7 +400,8 @@ class _FullScreenSession:
             visible=cfg.close_button_delay <= 0,
         )
         layers.append(self.close_btn)
-        return ft.Stack(layers, **_FILL)
+        # no left/top/right/bottom here: parent is a Container, not a Stack
+        return ft.Stack(layers)
 
     # -- lifecycle ----------------------------------------------------------
     async def start(self) -> None:
@@ -719,9 +720,14 @@ class DesktopSimMixin:
         page = current_page()
         self._sim_page = page if is_simulated(page) else None
         if self._sim_page is not None:
+            # Never register with the page: the stock client has no AdMob
+            # service. Newer Flet checks `_auto_register`; older Flet (0.8x)
+            # registers inside `Service.init()`, so `init` is skipped too.
             self._auto_register = False
+            self.init = lambda: None
         super().__post_init__(ref)
         if self._sim_page is not None:
+            self.__dict__.pop("init", None)
             self._sim_created()
 
     def _sim_created(self) -> None:  # overridden by ad classes

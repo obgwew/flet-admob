@@ -9,6 +9,16 @@ import flet_admob as fta
 from flet.controls.context import _context_page
 
 
+class _Registry:
+    """Records services registered with the page (must stay empty on desktop)."""
+
+    def __init__(self):
+        self.registered = []
+
+    def register_service(self, service):
+        self.registered.append(service)
+
+
 class FakePage:
     web = False
     width = 800
@@ -16,6 +26,7 @@ class FakePage:
     def __init__(self, platform=ft.PagePlatform.WINDOWS):
         self.platform = platform
         self.overlay = []
+        self._services = _Registry()
         self.on_app_lifecycle_state_change = None
 
     def update(self):
@@ -46,7 +57,34 @@ def run(coro_fn, platform=ft.PagePlatform.WINDOWS):
     asyncio.run(wrapper())
 
 
+def check_positions(ctrl, parent_is_stack_or_overlay):
+    """left/top/right/bottom are legal only directly inside a Stack/overlay."""
+    pos = [getattr(ctrl, k, None) for k in ("left", "top", "right", "bottom")]
+    if any(v is not None for v in pos):
+        assert parent_is_stack_or_overlay, f"{type(ctrl).__name__} positioned outside Stack"
+    kids = []
+    for name in ("content", "controls"):
+        v = getattr(ctrl, name, None)
+        if isinstance(v, list):
+            kids += v
+        elif isinstance(v, ft.Control):
+            kids.append(v)
+    for k in kids:
+        check_positions(k, isinstance(ctrl, ft.Stack))
+
+
 class DesktopTestModeTests(unittest.TestCase):
+    def test_positioning_is_legal(self):
+        async def t(page):
+            ad = fta.InterstitialAd(unit_id="x")
+            await asyncio.sleep(0.1)
+            await ad.show()
+            check_positions(page.overlay[0], True)  # overlay root may be positioned
+            b = fta.BannerAd(unit_id="x")
+            check_positions(b, False)
+
+        run(t)
+
     def test_banner_is_replaced_on_desktop(self):
         async def t(page):
             b = fta.BannerAd(unit_id="x", size=fta.BannerAdSize.LARGE_BANNER)
@@ -142,6 +180,16 @@ class DesktopTestModeTests(unittest.TestCase):
                 if isinstance(c, ft.Container) and isinstance(c.content, ft.Text)
             ]
             self.assertIn("Test ads for PC", texts)
+
+        run(t)
+
+    def test_services_are_not_sent_to_the_client(self):
+        async def t(page):
+            fta.InterstitialAd(unit_id="x")
+            fta.RewardedAd(unit_id="x")
+            fta.ConsentManager()
+            fta.AdPreloader()
+            self.assertEqual(page._services.registered, [])
 
         run(t)
 
