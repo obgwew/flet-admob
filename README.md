@@ -2,11 +2,11 @@
 
 > **Note:** This project is based on [flet-admob](https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-admob) by the Flet team (Apache-2.0), with modifications and additions by obgwew. See [NOTICE](NOTICE).
 
-[![pypi](https://img.shields.io/pypi/v/flet-admob.svg)](https://pypi.python.org/pypi/flet-admob)
-[![downloads](https://static.pepy.tech/badge/flet-admob/month)](https://pepy.tech/project/flet-admob)
+[![pypi](https://img.shields.io/pypi/v/flet-admob.svg)](https://pypi.org/project/flet-admob)
+[![downloads](https://img.shields.io/pypi/dm/flet-admob.svg)](https://pypistats.org/packages/flet-admob)
 [![python](https://img.shields.io/badge/python-%3E%3D3.10-%2334D058)](https://pypi.org/project/flet-admob)
-[![docstring coverage](https://flet.dev/docs/assets/badges/docs-coverage/flet-admob.svg)](https://flet.dev/docs/assets/badges/docs-coverage/flet-admob.svg)
-[![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/flet-dev/flet/blob/main/sdk/python/packages/flet-admob/LICENSE) 
+[![publish](https://github.com/obgwew/flet-admob/actions/workflows/publish.yml/badge.svg)](https://github.com/obgwew/flet-admob/actions/workflows/publish.yml)
+[![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/obgwew/flet-admob/blob/main/LICENSE)
 
 Display Google Ads in [Flet](https://flet.dev) apps.
 
