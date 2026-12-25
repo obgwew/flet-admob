@@ -2,7 +2,6 @@ from typing import Optional
 
 import flet as ft
 from flet_admob.base_ad import BaseAd
-from flet_admob import desktop_test as _dt
 from flet_admob.types import PaidAdEvent
 
 
@@ -46,7 +45,4 @@ class InterstitialAd(ft.Service, BaseAd):
         a clear invocation error instead of silently doing nothing.
         """
 
-        # Desktop test mode (obgwew): simulated ad instead of the native SDK.
-        if self._is_sim():
-            return await _dt.show_fullscreen(self, "interstitial")
         await self._invoke_method("show")

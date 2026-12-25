@@ -2,7 +2,6 @@ from typing import Optional
 
 import flet as ft
 from flet_admob.base_ad import BaseAd
-from flet_admob import desktop_test as _dt
 from flet_admob.types import BannerAdSize, CollapsiblePlacement, PaidAdEvent
 
 
@@ -29,12 +28,6 @@ class BannerAd(ft.LayoutControl, BaseAd):
         FletUnsupportedPlatformException: When this control is used on a web
             and/or non-mobile platform.
     """
-
-    def __new__(cls, *args, **kwargs):
-        # Desktop test mode (obgwew): on a computer return a test banner.
-        if _dt.should_replace_banner():
-            return _dt.create_desktop_banner(cls.__name__, kwargs)
-        return super().__new__(cls)
 
     on_will_dismiss: Optional[ft.ControlEventHandler["BannerAd"]] = None
     """

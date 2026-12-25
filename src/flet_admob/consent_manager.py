@@ -1,7 +1,6 @@
 from typing import Optional
 
 import flet as ft
-from flet_admob import desktop_test as _dt
 from flet_admob.types import (
     ConsentRequestParameters,
     ConsentStatus,
@@ -12,7 +11,7 @@ __all__ = ["ConsentManager"]
 
 
 @ft.control("ConsentManager")
-class ConsentManager(_dt.DesktopSimMixin, ft.Service):
+class ConsentManager(ft.Service):
     """
     Gathers and manages user consent for ads using
     Google's User Messaging Platform (UMP).
@@ -36,8 +35,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
 
     def before_update(self):
         super().before_update()
-        if self._is_sim():  # desktop test mode (obgwew)
-            return
         if self.page.web or not self.page.platform.is_mobile():
             raise ft.FletUnsupportedPlatformException(
                 f"{self.__class__.__name__} is only supported on "
@@ -58,8 +55,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
                 testing the form during development) or the under-age tag.
                 If `None`, default parameters are used.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return None
         await self._invoke_method("request_consent_info_update", {"params": params})
 
     async def is_consent_form_available(self) -> bool:
@@ -73,8 +68,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
         Returns:
             `True` if a consent form is available, `False` otherwise.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return False
         return await self._invoke_method("is_consent_form_available")
 
     async def get_consent_status(self) -> ConsentStatus:
@@ -87,8 +80,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
         Returns:
             The user's current consent status.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return ConsentStatus.NOT_REQUIRED
         return ConsentStatus(await self._invoke_method("get_consent_status"))
 
     async def can_request_ads(self) -> bool:
@@ -98,8 +89,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
         Returns:
             `True` if ads can be requested, `False` otherwise.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return True
         return bool(await self._invoke_method("can_request_ads"))
 
     async def get_privacy_options_requirement_status(
@@ -112,8 +101,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
             Whether a privacy options entry point (for example, a button
                 that calls :meth:`show_privacy_options_form`) is required.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return PrivacyOptionsRequirementStatus.NOT_REQUIRED
         return PrivacyOptionsRequirementStatus(
             await self._invoke_method("get_privacy_options_requirement_status")
         )
@@ -126,8 +113,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
         anything. This is the simplest way to gather consent: call
         :meth:`request_consent_info_update` first, then this method.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return None
         await self._invoke_method("load_and_show_consent_form_if_required")
 
     async def show_privacy_options_form(self):
@@ -138,8 +123,6 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
         choice. Only present it when :meth:`get_privacy_options_requirement_status`
         returns :attr:`flet_admob.PrivacyOptionsRequirementStatus.REQUIRED`.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return None
         await self._invoke_method("show_privacy_options_form")
 
     async def reset(self):
@@ -150,6 +133,4 @@ class ConsentManager(_dt.DesktopSimMixin, ft.Service):
             This is intended only for testing, allowing you to simulate a first-time
             user. It should not be used in production.
         """
-        if self._is_sim():  # desktop test mode (obgwew)
-            return None
         await self._invoke_method("reset")

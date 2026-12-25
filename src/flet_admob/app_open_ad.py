@@ -2,7 +2,6 @@ from typing import Optional
 
 import flet as ft
 from flet_admob.base_ad import BaseAd
-from flet_admob import desktop_test as _dt
 from flet_admob.types import PaidAdEvent
 
 __all__ = ["AppOpenAd"]
@@ -36,12 +35,4 @@ class AppOpenAd(ft.Service, BaseAd):
 
     async def show(self):
         """Show a loaded app-open ad explicitly; wait for :attr:`BaseAd.on_load`."""
-        # Desktop test mode (obgwew): simulated ad instead of the native SDK.
-        if self._is_sim():
-            return await _dt.show_fullscreen(self, "app_open")
         await self._invoke_method("show")
-
-    def _sim_created(self):
-        # Desktop test mode (obgwew): load + simulated "foreground" events.
-        super()._sim_created()
-        _dt.hook_app_open_foreground(self)

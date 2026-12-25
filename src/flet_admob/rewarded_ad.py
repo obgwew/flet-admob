@@ -2,7 +2,6 @@ from typing import Optional
 
 import flet as ft
 from flet_admob.base_ad import BaseAd
-from flet_admob import desktop_test as _dt
 from flet_admob.reward_event import RewardEvent
 from flet_admob.types import PaidAdEvent, ServerSideVerification
 
@@ -41,7 +40,4 @@ class RewardedAd(ft.Service, BaseAd):
         Wait for :attr:`BaseAd.on_load` before calling this method. Grant the
         reward only from :attr:`on_reward`.
         """
-        # Desktop test mode (obgwew): simulated ad instead of the native SDK.
-        if self._is_sim():
-            return await _dt.show_fullscreen(self, "rewarded")
         await self._invoke_method("show")

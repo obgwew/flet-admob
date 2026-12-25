@@ -1,14 +1,13 @@
 from typing import Optional
 
 import flet as ft
-from flet_admob import desktop_test as _dt
 from flet_admob.types import AgeRestrictedTreatment, MaxAdContentRating
 
 __all__ = ["RequestConfiguration"]
 
 
 @ft.control("RequestConfiguration")
-class RequestConfiguration(_dt.DesktopSimMixin, ft.Service):
+class RequestConfiguration(ft.Service):
     """Configures global Google Mobile Ads request targeting.
 
     Add this service to ``page.services`` and await :meth:`apply` before
@@ -31,6 +30,4 @@ class RequestConfiguration(_dt.DesktopSimMixin, ft.Service):
 
     async def apply(self):
         """Apply settings globally; await before any ad request is made."""
-        if self._is_sim():  # desktop test mode (obgwew)
-            return
         await self._invoke_method("apply")

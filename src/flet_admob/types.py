@@ -3,7 +3,6 @@ from enum import Enum
 from typing import Any, Optional
 
 import flet as ft
-from flet_admob._compat import value
 
 __all__ = [
     "AdRequest",
@@ -82,7 +81,7 @@ class PaidAdEvent(ft.Event[ft.EventControlType]):
     """
 
 
-@value
+@ft.value
 class AdRequest:
     """
     Targeting info per the AdMob API.
@@ -144,7 +143,7 @@ class NativeTemplateFontStyle(Enum):
     MONOSPACE = "monospace"
 
 
-@value
+@ft.value
 class NativeAdTemplateTextStyle:
     size: Optional[ft.Number] = None
     text_color: Optional[ft.ColorValue] = None
@@ -152,7 +151,7 @@ class NativeAdTemplateTextStyle:
     style: Optional[NativeTemplateFontStyle] = None
 
 
-@value
+@ft.value
 class NativeAdTemplateStyle:
     template_type: NativeAdTemplateType = NativeAdTemplateType.MEDIUM
     main_bgcolor: Optional[ft.ColorValue] = None
@@ -242,7 +241,7 @@ class DebugGeography(Enum):
     """Geography appears as in a region with no regulation in force."""
 
 
-@value
+@ft.value
 class ConsentDebugSettings:
     """
     Debug settings to hardcode in consent requests, useful for testing the
@@ -269,7 +268,7 @@ class ConsentDebugSettings:
     """
 
 
-@value
+@ft.value
 class ConsentRequestParameters:
     """
     Parameters sent when updating the user's consent information.
@@ -302,7 +301,7 @@ class BannerAdSize(Enum):
     LEADERBOARD = "leaderboard"
 
 
-@value
+@ft.value
 class ServerSideVerification:
     """Data passed to the rewarded ad server-side verification callback."""
 
@@ -328,7 +327,7 @@ class MediaAspectRatio(Enum):
     SQUARE = "square"
 
 
-@value
+@ft.value
 class VideoOptions:
     """Native video ad options."""
 
@@ -337,7 +336,7 @@ class VideoOptions:
     click_to_expand_requested: Optional[bool] = None
 
 
-@value
+@ft.value
 class NativeAdOptions:
     """Native ad request options."""
 
@@ -347,7 +346,7 @@ class NativeAdOptions:
     request_multiple_images: Optional[bool] = None
 
 
-@value
+@ft.value
 class MediationExtras:
     """
     Extras for a mediation adapter. The native classes named here must be
@@ -359,7 +358,7 @@ class MediationExtras:
     extras: dict[str, Any] = field(default_factory=dict)
 
 
-@value
+@ft.value
 class AdManagerAdRequest(AdRequest):
     """Ad Manager request."""
 
@@ -368,7 +367,7 @@ class AdManagerAdRequest(AdRequest):
     publisher_provided_id: Optional[str] = None
 
 
-@value
+@ft.value
 class AdManagerBannerSize:
     """A banner size in logical pixels."""
 

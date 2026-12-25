@@ -1,8 +1,8 @@
-Copyright 2026 obgwew (for modifications and additions made in this repository)
+NOTICE
 
-This product is based on flet-admob by the Flet team,
-Copyright (C) 2023-2026 by Flet, licensed under the Apache License 2.0.
-Original source:
-https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-admob
+flet-admob 0.2.0
 
-Files that carry the original Flet copyright or attribution notices keep them unchanged.
+This project includes code derived from Flet Ads (the flet-ads package), maintained in the Flet project:
+https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-ads
+
+The upstream flet-ads source included with the project is licensed under the Apache License, Version 2.0. A copy of that license is provided in third_party/flet-ads-copy/LICENSE in the project archive. This NOTICE is for attribution and informational purposes only; it does not modify the license terms.

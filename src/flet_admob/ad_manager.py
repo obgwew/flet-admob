@@ -3,7 +3,6 @@ from typing import Optional
 
 import flet as ft
 from flet_admob.base_ad import BaseAd
-from flet_admob import desktop_test as _dt
 from flet_admob.types import (
     AdManagerAdRequest,
     AdManagerBannerSize,
@@ -15,12 +14,6 @@ from flet_admob.types import (
 @ft.control("AdManagerBannerAd")
 class AdManagerBannerAd(ft.LayoutControl, BaseAd):
     """Google Ad Manager banner."""
-
-    def __new__(cls, *args, **kwargs):
-        # Desktop test mode (obgwew): on a computer return a test banner.
-        if _dt.should_replace_banner():
-            return _dt.create_desktop_banner(cls.__name__, kwargs)
-        return super().__new__(cls)
 
     request: AdManagerAdRequest = field(default_factory=lambda: AdManagerAdRequest())
     sizes: list[AdManagerBannerSize] = field(
@@ -50,7 +43,4 @@ class AdManagerInterstitialAd(ft.Service, BaseAd):
 
     async def show(self):
         """Show the loaded ad."""
-        # Desktop test mode (obgwew): simulated ad instead of the native SDK.
-        if self._is_sim():
-            return await _dt.show_fullscreen(self, "interstitial")
         await self._invoke_method("show")

@@ -1,86 +1,79 @@
 # flet-admob
 
-> **Note:** This project is based on [flet-admob](https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-admob) by the Flet team (Apache-2.0), with modifications and additions by obgwew. See [NOTICE](NOTICE).
+[![python](https://img.shields.io/badge/python-%3E%3D3.10-%2334D058)](https://www.python.org)
+[![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
-[![pypi](https://img.shields.io/pypi/v/flet-admob.svg)](https://pypi.org/project/flet-admob)
-[![downloads](https://img.shields.io/pypi/dm/flet-admob.svg)](https://pypistats.org/packages/flet-admob)
-[![python](https://img.shields.io/badge/python-%3E%3D3.10-%2334D058)](https://pypi.org/project/flet-admob)
-[![publish](https://github.com/obgwew/flet-admob/actions/workflows/publish.yml/badge.svg)](https://github.com/obgwew/flet-admob/actions/workflows/publish.yml)
-[![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/obgwew/flet-admob/blob/main/LICENSE)
+Display Google Ads in [Flet](https://flet.dev) apps, and test your ad flow on a computer.
 
-Display Google Ads in [Flet](https://flet.dev) apps.
-
-> **[Try Flet online in Flet Studio](https://studio.flet.dev/?utm_source=pypi&utm_medium=readme&utm_campaign=flet-admob)**
->
-> Prototype your Flet app interface in the browser, then add mobile ads in your local project. Write your own Python code or get help from the AI agent.
-
-It is based on the [google_mobile_ads](https://pub.dev/packages/google_mobile_ads) Flutter package.
-
-## Documentation
-
-Detailed documentation to this package can be found [here](https://flet.dev/docs/controls/ads/).
+It is a small wrapper around [flet-ads](https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-ads) by the Flet team, with a desktop test mode added by obgwew. See [NOTICE](NOTICE).
 
 ## Platform Support
 
 | Platform | Windows | macOS | Linux | iOS | Android | Web |
 |----------|---------|-------|-------|-----|---------|-----|
-| Supported|   🧪    |  🧪   |  🧪   |  ✅  |    ✅    |  ❌  |
+| Supported|   🧪    |  🧪   |  🧪   | ✅  |   ✅    | ❌  |
 
-✅ real ads · 🧪 desktop test simulation (no real ads, see below) · ❌ not supported
-
-## Desktop test mode (Windows / macOS / Linux)
-
-Google Mobile Ads only runs on phones, but you can test your ad flow on a
-computer with the **same code**. When the app runs on a desktop, flet-admob
-automatically replaces the native SDK with a small Python simulator:
-
-- Banner / native ads become a test banner of the requested size.
-- Interstitial, rewarded, rewarded-interstitial and app-open ads appear as a
-  full-window overlay; `AdPreloader` works too.
-- The creative is one of 3 built-in pixel-art test images chosen at random, your
-  own images, or a gray box with the small text *Test ads for PC*.
-- A close (**X**) button is always there. In **timed** mode a countdown is shown
-  and the ad closes itself after `duration` seconds.
-- All callbacks fire: `on_load`, `on_open`, `on_impression`, `on_paid`,
-  `on_reward`, `on_close`, ... A reward is granted when the timer ends (timed
-  mode) or when X is pressed (untimed mode). Clicks are not simulated.
-- `ConsentManager`, `MobileAds` and `RequestConfiguration` return safe values.
-
-```python
-import flet_admob as fta
-
-# optional - the defaults already work
-fta.DesktopTestMode.configure(
-    timed=True,        # auto-close after `duration` seconds
-    duration=5,
-    use_images=True,   # False -> gray "Test ads for PC" box
-    # images=["my_ad.png"],   # your own creatives
-)
-```
-
-Set the environment variable `FLET_ADMOB_DESKTOP_TEST=0` (or call
-`fta.DesktopTestMode.disable()`) to get the original "mobile only" behavior.
-Tip: unit ids are ignored by the simulator, so use
-`ids.get(page.platform, "test")` instead of `ids[page.platform]`.
-See `examples/desktop_test`.
+✅ real ads through `flet-ads` · 🧪 local test simulation, no real ads · ❌ not supported
 
 ## Usage
 
 ### Installation
 
-To install the `flet-admob` package and add it to your project dependencies:
+Works with Flet `0.80.0` to `0.86.5`. `flet` and `flet-ads` must have the **same version**, and this package does not install them for you. From the project folder:
 
-- Using `uv`:
-    ```bash
-    uv add flet-admob
-    ```
+```bash
+pip install "flet==0.86.5" "flet-ads==0.86.5" .
+```
 
-- Using `pip`:
-    ```bash
-    pip install flet-admob
-    ```
-    After this, you will have to manually add this package to your `requirements.txt` or `pyproject.toml`.
+### Example
 
-### Examples
+```python
+import flet as ft
+import flet_admob as fta
 
-For examples, see [these](https://github.com/flet-dev/flet/tree/main/sdk/python/examples/extensions/ads).
+
+def main(page: ft.Page):
+    fta.enable_test_mode()  # desktop only; phones still use flet-ads
+
+    banner = fta.BannerAd(
+        unit_id="ca-app-pub-3940256099942544/9214589741",  # Android test ID
+        width=320,
+        height=50,
+    )
+    interstitial = fta.InterstitialAd(
+        unit_id="ca-app-pub-3940256099942544/1033173712",  # Android test ID
+        on_close=lambda e: print("closed"),
+    )
+
+    async def show(e):
+        await interstitial.show()
+
+    page.add(banner, ft.Button("Show interstitial", on_click=show))
+
+
+ft.run(main)
+```
+
+This example is for Flet `0.82.0` and newer. On `0.80.x` and `0.81.x`, also add `page.overlay.append(interstitial)`.
+
+### App IDs for mobile builds
+
+Add your AdMob app IDs to `pyproject.toml` (the values below are Google's test IDs):
+
+```toml
+[tool.flet.android.meta_data]
+"com.google.android.gms.ads.APPLICATION_ID" = "ca-app-pub-3940256099942544~3347511713"
+
+[tool.flet.ios.info]
+GADApplicationIdentifier = "ca-app-pub-3940256099942544~1458002511"
+```
+
+## Good to know
+
+- Test mode is **off** by default. Without it, ads raise an error on desktop, as `flet-ads` does.
+- Supported: `BannerAd`, `InterstitialAd`, and `ConsentManager` (Flet `0.86.0` and newer).
+- Create ads inside `main` or an event handler.
+- An interstitial can be shown only once. Create a new one for the next ad.
+- To test errors use `fta.enable_test_mode(fail_load=True)`. To test `on_paid` on a banner use `fta.enable_test_mode(paid_value_micros=1000)`.
+- The simulator has been tried on Linux only, not yet on Windows or macOS.
+- Replace the test IDs with your own before publishing your app.
