@@ -1,6 +1,6 @@
 # flet-admob
 
-[![python](https://img.shields.io/badge/python-%3E%3D3.10-%2334D058)](https://www.python.org)
+[![python](https://img.shields.io/badge/python-%3E%3D3.11-%2334D058)](https://www.python.org)
 [![license](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
 Display Google Ads in [Flet](https://flet.dev) apps, and test your ad flow on a computer.
