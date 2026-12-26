@@ -84,7 +84,7 @@ class _SimulationLifecycle:
         if self._simulation_mounted:
             return
         if self.page is None:
-            raise RuntimeError("المحاكاة لا تبدأ قبل إرفاق عنصر Flet بصفحة.")
+            raise RuntimeError("The simulation cannot start before the control is attached to a page.")
         self._simulation_mounted = True
         self._schedule(self._simulation_complete_load)
 
@@ -106,7 +106,7 @@ class _SimulationLifecycle:
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError as exc:
-            raise RuntimeError("تحتاج محاكاة الإعلان إلى حلقة أحداث Flet بعد mount.") from exc
+            raise RuntimeError("The ad simulation needs the Flet event loop, available after mount.") from exc
         self._simulation_task = loop.create_task(coroutine_function())
 
     async def _simulation_complete_load(self):
@@ -116,7 +116,7 @@ class _SimulationLifecycle:
         if not self._simulation_mounted:
             return
         if self._simulation_options.get("fail_load", False):
-            await self._dispatch("error", "فشل تحميل محاكى (وضع الاختبار المحلي).")
+            await self._dispatch("error", "Simulated load failure (local test mode).")
             return
         self._simulation_loaded = True
         await self._dispatch("load", None)
@@ -157,8 +157,8 @@ class _SimulationLifecycle:
     def _require_mounted(self):
         if not self._simulation_mounted or self.page is None:
             raise RuntimeError(
-                "أرفق عنصر المحاكاة أولاً بـpage.overlay ثم نفّذ page.update(). "
-                "لا تضيفه الحزمة تلقائياً."
+                "Add the ad to page.overlay first, then call page.update(). "
+                "The package does not add it automatically."
             )
 
     async def _open_test_dialog(
@@ -166,7 +166,8 @@ class _SimulationLifecycle:
         title: str,
         *,
         require_mounted: bool = True,
-        action_label: str = "إغلاق",
+        action_label: str = "Close",
+        subject: str = "ad",
         action=None,
         on_ad_click=None,
     ) -> asyncio.Future:
@@ -175,7 +176,7 @@ class _SimulationLifecycle:
             self._require_mounted()
         page = self.page
         if page is None:
-            raise RuntimeError("محاكاة Consent تحتاج سياق صفحة Flet لعرض الحوار المحلي.")
+            raise RuntimeError("The consent simulation needs a Flet page to show its local dialog.")
         if self._simulation_dialog is not None and not self._simulation_closed:
             return self._simulation_dismissed  # one dialog per object at a time
 
@@ -202,8 +203,8 @@ class _SimulationLifecycle:
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
-                        ft.Text("إعلان تجريبي — لا اتصال بالشبكة أو SDK."),
-                        ft.Text("هذه معاينة محلية وليست إعلاناً حقيقياً."),
+                        ft.Text(f"Test {subject}: no network or SDK connection."),
+                        ft.Text(f"This is a local preview, not a real {subject}."),
                     ],
                 ),
             ),
@@ -417,7 +418,8 @@ if hasattr(ft, "Service"):
                 done = await self._open_test_dialog(
                     "Local consent simulation — not a real form",
                     require_mounted=False,
-                    action_label="أكمل المحاكاة",
+                    subject="form",
+                    action_label="Complete simulation",
                     action=self._complete_consent_simulation,
                 )
                 await done  # upstream returns once the form is dismissed
@@ -428,7 +430,7 @@ if hasattr(ft, "Service"):
 
         async def show_privacy_options_form(self):
             done = await self._open_test_dialog(
-                "Local privacy-options simulation", require_mounted=False
+                "Local privacy-options simulation", require_mounted=False, subject="form"
             )
             await done
 
@@ -452,6 +454,6 @@ def make_simulated(*, name, args, kwargs, page, options, interstitial_service=Fa
         return SimulatedInterstitialControl(*args, page=page, options=options, **kwargs)
     if name == "ConsentManager":
         if SimulatedConsentManager is None:
-            raise RuntimeError("flet-admob: ConsentManager يتطلب flet-ads>=0.86.0.")
+            raise RuntimeError("flet-admob: ConsentManager requires flet-ads>=0.86.0.")
         return SimulatedConsentManager(*args, page=page, options=options, **kwargs)
     raise ValueError(f"Unsupported simulated ad type: {name}")

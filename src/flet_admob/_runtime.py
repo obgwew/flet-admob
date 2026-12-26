@@ -16,8 +16,8 @@ def _parse(value: str, package: str) -> tuple[int, int, int]:
     match = _VERSION_RE.fullmatch(value.strip())
     if not match:
         raise RuntimeError(
-            f"flet-admob: تعذر تحليل إصدار {package}={value}. "
-            "ثبّت إصداراً صالحاً ضمن 0.80.0–0.86.5."
+            f"flet-admob: could not parse version {package}={value}. "
+            "Install a supported version between 0.80.0 and 0.86.5."
         )
     return tuple(map(int, match.groups()))
 
@@ -36,18 +36,18 @@ def check_runtime_versions(*, force: bool = False) -> None:
             if importlib.util.find_spec(module) is None:
                 if distribution == "flet":
                     raise ImportError(
-                        "flet-admob: لم يتم العثور على flet. ثبّت flet وflet-ads "
-                        "بالإصدار نفسه بين 0.80.0 و0.86.5."
+                        "flet-admob: flet was not found. Install flet and flet-ads "
+                        "with the same version, between 0.80.0 and 0.86.5."
                     )
                 raise ImportError(
-                    "flet-admob: لم يتم العثور على flet-ads. ثبّت flet-ads "
-                    "بالإصدار نفسه المثبت لـ flet (0.80.0–0.86.5)."
+                    "flet-admob: flet-ads was not found. Install the flet-ads "
+                    "version that matches flet (0.80.0 to 0.86.5)."
                 )
             warnings.warn(
-                "flet-admob: تحذير: تعذر قراءة بيانات إصدار "
-                f"{distribution} (.dist-info). سيتابع التطبيق دون فحص وقت التشغيل؛ "
-                "يجب أن تكون flet وflet-ads مثبتتين بإصدار متطابق ضمن "
-                "0.80.0–0.86.5.",
+                "flet-admob: warning: could not read the version metadata of "
+                f"{distribution} (.dist-info). Continuing without the runtime "
+                "check; flet and flet-ads must have the same version, "
+                "between 0.80.0 and 0.86.5.",
                 RuntimeWarning,
                 stacklevel=2,
             )
@@ -56,16 +56,16 @@ def check_runtime_versions(*, force: bool = False) -> None:
         parsed = _parse(version, distribution)
         if not (_MIN <= parsed <= _MAX):
             raise RuntimeError(
-                f"flet-admob: إصدار {distribution}={version} خارج النطاق المدعوم "
-                "0.80.0–0.86.5. ثبّت Flet وflet-ads بإصدار مدعوم متطابق."
+                f"flet-admob: {distribution}={version} is outside the supported "
+                "range 0.80.0 to 0.86.5. Install matching supported versions."
             )
         found[distribution] = version
 
     if "flet" in found and "flet-ads" in found:
         if found["flet"] != found["flet-ads"]:
             raise RuntimeError(
-                "flet-admob: عدم تطابق الإصدارات: "
+                "flet-admob: version mismatch: "
                 f"flet={found['flet']}, flet-ads={found['flet-ads']}. "
-                "يجب أن يتطابق الإصداران تماماً."
+                "Both versions must be identical."
             )
     _CHECKED = True
