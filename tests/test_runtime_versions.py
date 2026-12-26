@@ -40,18 +40,18 @@ def test_missing_dist_info_warns_and_continues_when_modules_exist(monkeypatch):
 
 def test_readable_version_outside_supported_range_is_rejected(monkeypatch):
     _fake_metadata(monkeypatch, {"flet": "1.0.0", "flet-ads": "1.0.0"})
-    with pytest.raises(RuntimeError, match="خارج النطاق المدعوم"):
+    with pytest.raises(RuntimeError, match="outside the supported"):
         _runtime.check_runtime_versions(force=True)
 
 
 def test_readable_version_mismatch_is_rejected(monkeypatch):
     _fake_metadata(monkeypatch, {"flet": "0.80.0", "flet-ads": "0.81.0"})
-    with pytest.raises(RuntimeError, match="عدم تطابق الإصدارات"):
+    with pytest.raises(RuntimeError, match="version mismatch"):
         _runtime.check_runtime_versions(force=True)
 
 
 def test_missing_importable_package_is_rejected(monkeypatch):
     _fake_metadata(monkeypatch, {"flet": None, "flet-ads": "0.80.0"})
     monkeypatch.setattr(importlib.util, "find_spec", lambda module: None if module == "flet" else object())
-    with pytest.raises(ImportError, match="لم يتم العثور على flet"):
+    with pytest.raises(ImportError, match="flet was not found"):
         _runtime.check_runtime_versions(force=True)

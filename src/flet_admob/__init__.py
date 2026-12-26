@@ -11,7 +11,7 @@ from typing import Any
 
 from flet_admob._runtime import check_runtime_versions
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 # Union of names exported by official flet-ads stable releases in the range.
 _UPSTREAM_NAMES = frozenset(
@@ -51,9 +51,9 @@ def _upstream(name: str):
     except AttributeError as exc:
         if name == "ConsentManager":
             raise RuntimeError(
-                "flet-admob: ConsentManager يتطلب flet-ads>=0.86.0."
+                "flet-admob: ConsentManager requires flet-ads>=0.86.0."
             ) from exc
-        raise ImportError(f"flet-ads لا يصدّر الاسم العام {name!r}.") from exc
+        raise ImportError(f"flet-ads does not export the public name {name!r}.") from exc
 
 
 def _factory(name: str, args: tuple[Any, ...], kwargs: dict[str, Any], page=None):
@@ -73,7 +73,7 @@ def _factory(name: str, args: tuple[Any, ...], kwargs: dict[str, Any], page=None
         if bool(getattr(page, "web", False)):
             import flet as ft
 
-            raise ft.FletUnsupportedPlatformException("flet-admob لا يدعم منصة الويب.")
+            raise ft.FletUnsupportedPlatformException("flet-admob does not support the web platform.")
         raw_platform = getattr(page, "platform", None)
         platform = str(getattr(raw_platform, "value", raw_platform)).lower()
         is_mobile = getattr(raw_platform, "is_mobile", None)
@@ -89,7 +89,7 @@ def _factory(name: str, args: tuple[Any, ...], kwargs: dict[str, Any], page=None
     is_desktop = any(item in platform for item in ("windows", "macos", "linux"))
     if is_desktop and _TEST_MODE:
         if name == "ConsentManager" and not _supports_consent():
-            raise RuntimeError("flet-admob: ConsentManager يتطلب flet-ads>=0.86.0.")
+            raise RuntimeError("flet-admob: ConsentManager requires flet-ads>=0.86.0.")
         return make_simulated(
             name=name,
             args=args,
