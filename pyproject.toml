@@ -1,22 +1,27 @@
 [project]
 name = "flet-admob"
-version = "0.2.1"
-description = "Flet Google Mobile Ads wrapper with an opt-in desktop simulator."
+version = "0.2.2"
+description = "Google Mobile Ads for Flet with desktop test simulation."
 readme = "README.md"
+authors = [{ name = "Flet contributors and flet-admob contributors" }]
+license = "Apache-2.0"
 requires-python = ">=3.10"
-authors = [{ name = "flet-admob contributors" }]
-license = { text = "Apache-2.0" }
-dependencies = []
+dependencies = ["flet>=0.80.0,<1.3"]
 
-[project.optional-dependencies]
-test = ["pytest>=8"]
+classifiers = ["Private :: Do Not Upload"]
 
 [project.urls]
-Upstream = "https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-ads"
+Upstream = "https://github.com/flet-dev/flet/tree/v1.2.0/sdk/python/packages/flet-ads"
+
+[tool.setuptools.package-data]
+"flutter.flet_admob" = ["pubspec.yaml", "lib/**"]
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -26,4 +31,3 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"

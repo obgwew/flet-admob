@@ -1,8 +1,7 @@
-NOTICE
+This distribution is based on the flet-ads package from the Flet project
+(https://github.com/flet-dev/flet/tree/v1.2.0/sdk/python/packages/flet-ads),
+Copyright Flet contributors, licensed under Apache License 2.0.
 
-flet-admob 0.2.0
-
-This project includes code derived from Flet Ads (the flet-ads package), maintained in the Flet project:
-https://github.com/flet-dev/flet/tree/main/sdk/python/packages/flet-ads
-
-The upstream flet-ads source included with the project is licensed under the Apache License, Version 2.0. A copy of that license is provided in third_party/flet-ads-copy/LICENSE in the project archive. This NOTICE is for attribution and informational purposes only; it does not modify the license terms.
+The desktop simulation and compatibility glue are additional work in this fork.
+The flet-admob project was consulted for behavior ideas only; no code from it is
+included.

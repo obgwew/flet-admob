@@ -1,0 +1,111 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flet: [0.80.0, 0.80.1, 0.80.2, 0.80.3, 0.80.4, 0.80.5, 0.81.0, 0.82.0, 0.82.2,
+               0.83.0, 0.83.1, 0.84.0, 0.85.0, 0.85.1, 0.85.2, 0.85.3, 0.86.0, 0.86.1,
+               0.86.2, 0.86.3, 0.86.4, 0.86.5, 1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.0.4, 1.0.5,
+               1.1.0, 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.5, 1.2.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "flet==${{ matrix.flet }}" pytest
+      - run: pip install --no-deps -e .
+      - run: pytest -q
+
+  dart:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flet: [0.80.5, 0.81.0, 0.82.2, 0.83.1, 0.84.0, 0.85.3, 0.86.5, 1.0.5, 1.1.5, 1.2.0]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ext
+      - uses: actions/checkout@v4
+        with:
+          repository: flet-dev/flet
+          ref: v${{ matrix.flet }}
+          path: flet
+      - id: fvm
+        run: echo "flutter=$(jq -r .flutter flet/.fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+      - name: Place the extension inside the Flet repository
+        run: |
+          mkdir -p flet/sdk/python/packages/flet-admob/src/flutter
+          cp -r ext/src/flutter/flet_admob flet/sdk/python/packages/flet-admob/src/flutter/
+      - name: Analyze
+        working-directory: flet/sdk/python/packages/flet-admob/src/flutter/flet_admob
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib
+      - name: Dart tests
+        if: matrix.flet == '1.2.0'
+        working-directory: flet/sdk/python/packages/flet-admob/src/flutter/flet_admob
+        run: |
+          flutter pub add dev:material_ui
+          flutter test
+
+  apk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flet: [0.80.5, 0.81.0, 0.86.5, 1.0.5, 1.2.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - id: fvm
+        run: |
+          url=https://raw.githubusercontent.com/flet-dev/flet/v${{ matrix.flet }}/.fvmrc
+          echo "flutter=$(curl -fsSL $url | jq -r .flutter)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+      - run: pip install "flet==${{ matrix.flet }}" "flet-cli==${{ matrix.flet }}" build
+      - run: python -m build --wheel
+      - name: Create the app project
+        working-directory: examples/demo
+        run: |
+          wheel=$(ls "$GITHUB_WORKSPACE"/dist/*.whl)
+          cat > pyproject.toml <<EOF
+          [project]
+          name = "admob-demo"
+          version = "0.1.0"
+          requires-python = ">=3.10"
+          dependencies = ["flet==${{ matrix.flet }}", "flet-admob"]
+
+          [tool.flet.dev_packages]
+          flet-admob = "$wheel"
+
+          [tool.flet.android.meta_data]
+          "com.google.android.gms.ads.APPLICATION_ID" = "ca-app-pub-3940256099942544~3347511713"
+          EOF
+      - run: flet build apk --yes --verbose --no-rich-output
+        working-directory: examples/demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-flet-${{ matrix.flet }}
+          path: examples/demo/build/apk/*.apk

@@ -1,92 +1,54 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 import 'package:flet/flet.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
-TemplateType? parseTemplateType(String? value, [TemplateType? defaultValue]) {
-  if (value == null) return defaultValue;
-  return TemplateType.values.firstWhereOrNull(
-        (e) => e.name.toLowerCase() == value.toLowerCase(),
-      ) ??
-      defaultValue;
-}
-
-NativeTemplateFontStyle? parseNativeTemplateFontStyle(
-  String? value, [
-  NativeTemplateFontStyle? defaultValue,
-]) {
-  if (value == null) return defaultValue;
-  return NativeTemplateFontStyle.values.firstWhereOrNull(
-        (e) => e.name.toLowerCase() == value.toLowerCase(),
-      ) ??
-      defaultValue;
-}
-
-NativeTemplateTextStyle? parseNativeTemplateTextStyle(
-  dynamic value,
-  ThemeData theme, [
-  NativeTemplateTextStyle? defaultValue,
-]) {
-  if (value == null) return defaultValue;
-
+// Colors are parsed without a theme: Flet 1.1 moved ThemeData to another
+// package, so naming it would not compile on every supported Flet version.
+NativeTemplateTextStyle? _parseTextStyle(dynamic value) {
+  if (value == null) return null;
   return NativeTemplateTextStyle(
     size: parseDouble(value["size"]),
-    textColor: parseColor(value["text_color"], theme),
-    backgroundColor: parseColor(value["bgcolor"], theme),
-    style: parseNativeTemplateFontStyle(value["style"]),
-  );
-}
-
-NativeTemplateStyle? parseNativeTemplateStyle(
-  dynamic value,
-  ThemeData theme, [
-  NativeTemplateStyle? defaultValue,
-]) {
-  if (value == null) return defaultValue;
-
-  return NativeTemplateStyle(
-    templateType: parseTemplateType(
-      value["template_type"],
-      TemplateType.medium,
-    )!,
-    mainBackgroundColor: parseColor(value["main_bgcolor"], theme),
-    cornerRadius: parseDouble(value["corner_radius"]),
-    callToActionTextStyle: parseNativeTemplateTextStyle(
-      value["call_to_action_text_style"],
-      theme,
-    ),
-    primaryTextStyle: parseNativeTemplateTextStyle(
-      value["primary_text_style"],
-      theme,
-    ),
-    secondaryTextStyle: parseNativeTemplateTextStyle(
-      value["secondary_text_style"],
-      theme,
-    ),
-    tertiaryTextStyle: parseNativeTemplateTextStyle(
-      value["tertiary_text_style"],
-      theme,
+    textColor: parseColor(value["color"], null),
+    backgroundColor: parseColor(value["bgcolor"], null),
+    style: NativeTemplateFontStyle.values.firstWhereOrNull(
+      (e) => e.name == value["font_style"],
     ),
   );
 }
 
-NativeAdOptions? parseNativeAdOptions(dynamic value) {
-  if (value == null) return null;
-  final video = value['video_options'];
-  return NativeAdOptions(
-    adChoicesPlacement: AdChoicesPlacement.values.firstWhereOrNull(
-      (e) => e.name == value['ad_choices_placement'],
-    ),
-    mediaAspectRatio: MediaAspectRatio.values.firstWhereOrNull(
-      (e) => e.name == value['media_aspect_ratio'],
-    ),
-    videoOptions: video == null
-        ? null
-        : VideoOptions(
-            startMuted: video['start_muted'],
-            customControlsRequested: video['custom_controls_requested'],
-            clickToExpandRequested: video['click_to_expand_requested'],
-          ),
-    shouldRequestMultipleImages: value['request_multiple_images'],
-  );
+/// Converts a Python `NativeAdTemplateStyle`.
+NativeTemplateStyle parseNativeTemplateStyle(dynamic value) =>
+    NativeTemplateStyle(
+      templateType: value?["template_type"] == "small"
+          ? TemplateType.small
+          : TemplateType.medium,
+      mainBackgroundColor: parseColor(value?["bgcolor"], null),
+      cornerRadius: parseDouble(value?["corner_radius"]),
+      callToActionTextStyle: _parseTextStyle(value?["call_to_action_text_style"]),
+      primaryTextStyle: _parseTextStyle(value?["primary_text_style"]),
+      secondaryTextStyle: _parseTextStyle(value?["secondary_text_style"]),
+      tertiaryTextStyle: _parseTextStyle(value?["tertiary_text_style"]),
+    );
+
+/// Returns the height that a native template needs to show all of its content
+/// in [width].
+///
+/// The iOS templates scale their image with the width and clip what doesn't
+/// fit, while the Android ones have a fixed height.
+double getNativeTemplateHeight(
+  double width, {
+  required bool isSmall,
+  required TargetPlatform platform,
+}) {
+  final isIOS = platform == TargetPlatform.iOS;
+  if (isSmall) {
+    // A square image takes a quarter of the width.
+    return isIOS ? math.max(100, (width / 4).ceilToDouble()) : 100;
+  }
+  // A 16:9 image, above rows that need 182 with a body text of three lines.
+  return isIOS ? (width * 9 / 16).ceilToDouble() + 182 : 350;
 }
