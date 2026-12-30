@@ -1,5 +1,5 @@
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-$yaml = @"
+$content = @"
 name: Publish to PyPI
 
 on:
@@ -27,4 +27,4 @@ steps:
   - run: python -m build
   - uses: pypa/gh-action-pypi-publish@release/v1
 "@
-[System.IO.File]::WriteAllText("$PWD\.github\workflows\publish.yml", $yaml.TrimStart() + "`n", $utf8NoBom)
+[System.IO.File]::WriteAllText("$PWD\.github\workflows\publish.yml", $content.TrimStart() + "`n", $utf8NoBom)
