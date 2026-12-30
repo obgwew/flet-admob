@@ -8,7 +8,7 @@ license = "Apache-2.0"
 requires-python = ">=3.10"
 dependencies = ["flet>=0.80.0,<1.3"]
 
-classifiers = ["Private :: Do Not Upload"]
+classifiers = []
 
 [project.urls]
 Upstream = "https://github.com/flet-dev/flet/tree/v1.2.0/sdk/python/packages/flet-ads"
