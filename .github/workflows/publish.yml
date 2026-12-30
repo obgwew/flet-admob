@@ -1,0 +1,28 @@
+New-Item -ItemType Directory -Force -Path .github\workflows | Out-Null
+@'
+name: Publish to PyPI
+
+on:
+release:
+types: [published]
+
+permissions:
+contents: read
+
+jobs:
+build-and-publish:
+runs-on: ubuntu-latest
+environment:
+  name: pypi
+  url: https://pypi.org/p/flet-admob
+permissions:
+  id-token: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: actions/setup-python@v5
+    with:
+      python-version: "3.12"
+  - run: python -m pip install --upgrade build
+  - run: python -m build
+  - uses: pypa/gh-action-pypi-publish@release/v1
+'@ | Set-Content -Path .github\workflows\publish.yml -Encoding UTF8
